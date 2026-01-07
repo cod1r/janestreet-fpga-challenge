@@ -1,0 +1,4 @@
+(executable
+ (public_name janestreet-fpga-challenge)
+ (name main)
+ (libraries janestreet_fpga_challenge))

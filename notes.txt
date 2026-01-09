@@ -29,6 +29,8 @@ operations and edges which are wires (aka signals).
 Sequential logic is built on registers and memory
 (Signal.reg)
 
+"Note that all such cycles in a hardware design must pass through a sequential element such as a register or memory. Cyclic paths that do not are called combinational loops, and Hardcaml will detect and raise an error if one is found."
+
 Steps for running a circuit with Cyclesim:
 1. create circuit with Circuit.create_exn and passing in a name
 and a list of outputs

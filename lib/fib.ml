@@ -11,7 +11,7 @@ end
 module O = struct
   type 'a t =
     { result : 'a [@bits 16]
-    ; done' : 'a
+    ; done_ : 'a
     }
   [@@deriving hardcaml]
 end
@@ -46,16 +46,16 @@ let create (i : _ I.t) : _ O.t =
          [ Signal.(i.n -:. 1); Signal.(wire_curr_num -:. 1) ])
   in
   Signal.assign wire_curr_num curr_num;
-  let done' = Signal.(wire 1 -- "done") in
-  Signal.assign done' Signal.(wire_curr_num ==:. 0);
-  { result = wiref1; done' }
+  let done_ = Signal.(wire 1 -- "done") in
+  Signal.assign done_ Signal.(wire_curr_num ==:. 0);
+  { result = wiref1; done_ }
 ;;
 
 module Sim = Cyclesim.With_interface (I) (O)
 
 let sim = Sim.create create
 let result = Cyclesim.out_port sim "result"
-let done' = Cyclesim.out_port sim "done'"
+let done' = Cyclesim.out_port sim "done_"
 let inputs = Cyclesim.in_ports sim
 let () = List.iter (fun (n, _) -> print_endline n) inputs
 let n = Cyclesim.in_port sim "n"
@@ -65,11 +65,19 @@ let print output =
   flush_all ()
 ;;
 
-let () = n := Bits.of_int ~width:16 5
+let () = n := Bits.of_int ~width:16 4
 
 let run () =
   print_endline "run:";
   Cyclesim.cycle sim;
   print !result;
   print !done'
+;;
+
+module Circuit' = Circuit.With_interface (I) (O)
+let print_rtl () =
+  Circuit'.create_exn
+    ~name:"fib_n"
+    create
+  |> Rtl.print Verilog
 ;;

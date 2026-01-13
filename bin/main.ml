@@ -1,3 +1,4 @@
 open Janestreet_fpga_challenge
 
-let () = Binary_search.print_memory ~size:(Array.length Binary_search.input_arr)
+let found = Binary_search.binary_search ()
+let () = if found then print_endline "FOUND" else print_endline "NOT FOUND"

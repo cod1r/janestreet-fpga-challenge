@@ -75,9 +75,17 @@ let run () =
 ;;
 
 module Circuit' = Circuit.With_interface (I) (O)
-let print_rtl () =
-  Circuit'.create_exn
-    ~name:"fib_n"
-    create
-  |> Rtl.print Verilog
+
+let print_rtl () = Circuit'.create_exn ~name:"fib_n" create |> Rtl.print Verilog
+
+let run_fib () =
+  run ();
+  run ();
+  run ();
+  run ();
+  run ();
+  run ();
+  run ();
+  run ();
+  print_rtl ()
 ;;

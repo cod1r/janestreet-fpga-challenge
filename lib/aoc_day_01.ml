@@ -54,7 +54,7 @@ module State = struct
   [@@deriving sexp_of, compare ~localize, enumerate]
 end
 
-let create (i : _ I.t) : _ O.t =
+let create _scope (i : _ I.t) : _ O.t =
   let spec = Reg_spec.create ~clock:i.clock () in
   let sm = Always.State_machine.create (module State) spec in
   let ans = Always.Variable.reg spec ~width:32 in
@@ -114,7 +114,9 @@ module Memory = struct
     [@@deriving hardcaml]
   end
 
-  let create ({ clock; write_address; write_data; write_enable; size; start } : _ I.t)
+  let create
+        scope
+        ({ clock; write_address; write_data; write_enable; size; start } : _ I.t)
     : _ O.t
     =
     let read_address = Signal.(wire 32 -- "read_address") in
@@ -132,7 +134,7 @@ module Memory = struct
       |> fun a -> Signal.output "output" a.(0)
     in
     let output =
-      create { data = Data.Of_signal.unpack read_output; clock; start; size }
+      create scope { data = Data.Of_signal.unpack read_output; clock; start; size }
     in
     Signal.assign read_address output.index;
     output
@@ -142,7 +144,8 @@ end
 module Testbench = struct
   module Sim = Cyclesim.With_interface (Memory.I) (O)
 
-  let sim = Sim.create Memory.create
+  let scope = Scope.create ~auto_label_hierarchical_ports:true ~flatten_design:true ()
+  let sim = Sim.create (Memory.create scope)
   let inputs = Cyclesim.inputs sim
   let outputs = Cyclesim.outputs sim
 
@@ -174,16 +177,8 @@ module Testbench = struct
   let run () =
     load_inputs ~input_list;
     inputs.start := Bits.of_int ~width:1 1;
-    Stdio.printf "%d %d\n" (Bits.to_int !(inputs.size)) (Bits.to_int !(outputs.done_));
-    Stdlib.flush_all ();
     while Bits.to_int !(outputs.done_) = 0 do
-      Cyclesim.cycle sim;
-      Stdio.printf
-        "%d %d %d\n"
-        (Bits.to_int !(outputs.index))
-        (Bits.to_int !(outputs.data_n))
-        (Bits.to_sint !(outputs.value));
-      Stdlib.flush_all ()
+      Cyclesim.cycle sim
     done;
     Stdio.printf "%d\n" (Bits.to_int !(outputs.ans));
     Stdlib.flush_all ()

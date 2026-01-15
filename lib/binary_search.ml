@@ -120,5 +120,4 @@ let binary_search () =
   Bits.to_int !found = 1
 ;;
 
-let print_waves () =
-  Waveform.print waves
+let print_waves () = Waveform.print waves

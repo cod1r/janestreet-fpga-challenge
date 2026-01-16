@@ -256,10 +256,14 @@ module Testbench = struct
       inputs.start := Bits.of_int ~width:1 1;
       while Bits.to_int !(outputs.done_) = 0 do
         Cyclesim.cycle sim
-      done;
-      Stdio.printf "%d\n" (Bits.to_int !(outputs.ans));
-      Stdlib.flush_all ()
+      done
     in
-    run ()
+    run ();
+    Bits.to_int !(outputs.ans)
+  ;;
+
+  let run () =
+    assert (run_part Part1 = 3);
+    assert (run_part Part2 = 6)
   ;;
 end
